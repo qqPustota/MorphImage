@@ -339,7 +339,8 @@ private fun saveConverted(context: Context, bitmap: Bitmap, originalName: String
         if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.IS_PENDING, 1)
     }
     val resolver = context.contentResolver
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Не удалось создать файл")
+    val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    val uri = resolver.insert(collection, values) ?: error("Не удалось создать файл в папке Download")
     try {
         val stream = resolver.openOutputStream(uri) ?: error("Не удалось сохранить файл")
         stream.use { out ->
@@ -348,11 +349,14 @@ private fun saveConverted(context: Context, bitmap: Bitmap, originalName: String
                 OutputFormat.JPEG -> {
                     val flattened = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
                     Canvas(flattened).apply { drawColor(Color.WHITE); drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG)) }
-                    flattened.compress(Bitmap.CompressFormat.JPEG, quality, out)
-                    flattened.recycle()
+                    try {
+                        check(flattened.compress(Bitmap.CompressFormat.JPEG, quality, out)) { "Не удалось создать JPEG" }
+                    } finally {
+                        flattened.recycle()
+                    }
                 }
-                OutputFormat.PNG -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-                OutputFormat.WEBP -> bitmap.compress(Bitmap.CompressFormat.WEBP, quality, out)
+                OutputFormat.PNG -> check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) { "Не удалось создать PNG" }
+                OutputFormat.WEBP -> check(bitmap.compress(Bitmap.CompressFormat.WEBP, quality, out)) { "Не удалось создать WEBP" }
             }
         }
         if (Build.VERSION.SDK_INT >= 29) {
