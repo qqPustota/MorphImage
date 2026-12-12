@@ -189,24 +189,33 @@ private fun MorphImageApp(context: Context) {
                 }
 
                 if (files.isEmpty()) {
-                    Box(
-                        Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp))
-                            .background(ComposeColor.White)
-                            .height(320.dp)
-                            .border(1.dp, ComposeColor(0xFFE6E2F4), RoundedCornerShape(24.dp))
-                            .clickable(enabled = !busy) { picker.launch(arrayOf("image/*")) }
-                            .padding(22.dp),
-                        contentAlignment = Alignment.Center
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = ComposeColor.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, ComposeColor(0xFFE6E2F4))
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
                             Box(Modifier.size(68.dp).clip(CircleShape).background(ComposeColor(0xFFF0EDFF)), contentAlignment = Alignment.Center) {
                                 androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, tint = ComposeColor(0xFF7057F5), modifier = Modifier.size(32.dp))
                             }
                             Text("Выбери фото", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ComposeColor(0xFF302C49))
-                            Text("JPG, PNG, WEBP, HEIC и другие\nформаты, которые поддерживает телефон", fontSize = 12.sp, color = ComposeColor(0xFF89869E), lineHeight = 18.sp)
-                            Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = ComposeColor(0xFF7057F5))) {
-                                androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, modifier = Modifier.size(18.dp))
-                                Text("  Добавить изображения", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("JPG, PNG, WEBP, HEIC и другие форматы, которые поддерживает телефон", fontSize = 12.sp, color = ComposeColor(0xFF89869E), lineHeight = 18.sp)
+                            Button(
+                                onClick = { picker.launch(arrayOf("image/*")) },
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth().height(56.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = ComposeColor(0xFF7057F5))
+                            ) {
+                                androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.size(8.dp))
+                                Text("Добавить изображения", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -272,17 +281,24 @@ private fun MorphImageApp(context: Context) {
                             val results = withContext(Dispatchers.IO) {
                                 files.map { file ->
                                     runCatching {
-                                        val bitmap = context.contentResolver.openInputStream(file.uri)?.use { BitmapFactory.decodeStream(it) }
-                                            ?: error("Не удалось открыть изображение")
-                                        val saved = saveConverted(context, bitmap, file.name, format, quality.toInt())
-                                        bitmap.recycle()
-                                        saved
+                                        val bitmap = context.contentResolver.openInputStream(file.uri)?.use { input -> BitmapFactory.decodeStream(input) }
+                                            ?: error("Телефон не смог прочитать этот формат изображения")
+                                        try {
+                                            saveConverted(context, bitmap, file.name, format, quality.toInt())
+                                        } finally {
+                                            bitmap.recycle()
+                                        }
                                     }
                                 }
                             }
                             converted = results.count { it.isSuccess }
                             val failed = results.count { it.isFailure }
-                            status = if (failed == 0) "Готово! Сохранено: $converted" else "Сохранено: $converted · Ошибок: $failed"
+                            val firstError = results.firstOrNull { it.isFailure }?.exceptionOrNull()
+                            status = if (failed == 0) {
+                                "Готово! Сохранено в Download: " + converted
+                            } else {
+                                "Сохранено: " + converted + " · Ошибка: " + (firstError?.localizedMessage ?: "неизвестная ошибка")
+                            }
                             busy = false
                         }
                     },
