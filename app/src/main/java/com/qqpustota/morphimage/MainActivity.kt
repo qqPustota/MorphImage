@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -136,7 +138,7 @@ private fun MorphImageApp(context: Context) {
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = ComposeColor(0xFFF7F6FF)) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp).then(if (files.isEmpty()) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,6 +192,7 @@ private fun MorphImageApp(context: Context) {
                     Box(
                         Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp))
                             .background(ComposeColor.White)
+                            .height(320.dp)
                             .border(1.dp, ComposeColor(0xFFE6E2F4), RoundedCornerShape(24.dp))
                             .clickable(enabled = !busy) { picker.launch(arrayOf("image/*")) }
                             .padding(22.dp),
@@ -201,9 +204,9 @@ private fun MorphImageApp(context: Context) {
                             }
                             Text("Выбери фото", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ComposeColor(0xFF302C49))
                             Text("JPG, PNG, WEBP, HEIC и другие\nформаты, которые поддерживает телефон", fontSize = 12.sp, color = ComposeColor(0xFF89869E), lineHeight = 18.sp)
-                            Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = ComposeColor(0xFF7057F5))) {
+                            Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = ComposeColor(0xFF7057F5))) {
                                 androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, modifier = Modifier.size(18.dp))
-                                Text("  Добавить изображения")
+                                Text("  Добавить изображения", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -316,7 +319,7 @@ private fun saveConverted(context: Context, bitmap: Bitmap, originalName: String
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, outputName)
         put(MediaStore.Images.Media.MIME_TYPE, format.mime)
-        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/MorphImage")
+        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Download")
         if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.IS_PENDING, 1)
     }
     val resolver = context.contentResolver
