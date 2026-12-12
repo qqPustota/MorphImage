@@ -5,7 +5,7 @@ Offline Android image converter. Images are processed locally on the device; no 
 ## Supported formats
 
 - Input: formats supported by the Android device image decoder (commonly JPEG, PNG, WebP, GIF first frame, and HEIF/HEIC on supported Android versions).
-- Output: JPEG, PNG, WebP, BMP, and AVIF on Android 12+.
+- Output: JPEG, PNG, WebP, and BMP.
 
 Some formats depend on Android version and device codecs. Animated images are converted as a still image (first frame).
 
