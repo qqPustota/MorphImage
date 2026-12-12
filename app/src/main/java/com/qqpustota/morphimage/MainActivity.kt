@@ -86,7 +86,6 @@ private enum class OutputFormat(val label: String, val extension: String, val mi
     PNG("PNG", "png", "image/png"),
     WEBP("WEBP", "webp", "image/webp"),
     BMP("BMP", "bmp", "image/bmp"),
-    AVIF("AVIF", "avif", "image/avif")
 }
 
 class MainActivity : ComponentActivity() {
@@ -172,8 +171,7 @@ private fun MorphImageApp(context: Context) {
                             .fillMaxWidth().padding(20.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Любой формат.
-Твои правила.", fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold, color = ComposeColor.White)
+                            Text("Любой формат.\nТвои правила.", fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold, color = ComposeColor.White)
                             Text("Преобразуй изображения прямо на телефоне — без загрузки в интернет.", fontSize = 13.sp, color = ComposeColor.White.copy(alpha = .88f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Быстро", color = ComposeColor.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
@@ -202,8 +200,7 @@ private fun MorphImageApp(context: Context) {
                                 androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, tint = ComposeColor(0xFF7057F5), modifier = Modifier.size(32.dp))
                             }
                             Text("Выбери фото", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ComposeColor(0xFF302C49))
-                            Text("JPG, PNG, WEBP, HEIC и другие
-форматы, которые поддерживает телефон", fontSize = 12.sp, color = ComposeColor(0xFF89869E), lineHeight = 18.sp)
+                            Text("JPG, PNG, WEBP, HEIC и другие\nформаты, которые поддерживает телефон", fontSize = 12.sp, color = ComposeColor(0xFF89869E), lineHeight = 18.sp)
                             Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = ComposeColor(0xFF7057F5))) {
                                 androidx.compose.material3.Icon(Icons.Default.AddPhotoAlternate, null, modifier = Modifier.size(18.dp))
                                 Text("  Добавить изображения")
@@ -247,12 +244,12 @@ private fun MorphImageApp(context: Context) {
                                 androidx.compose.material3.Icon(Icons.Default.ArrowForward, null, tint = ComposeColor(0xFF7057F5))
                             }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                OutputFormat.values().filter { it != OutputFormat.AVIF || Build.VERSION.SDK_INT >= 31 }.forEach { option ->
+                                OutputFormat.values().forEach { option ->
                                     DropdownMenuItem(text = { Text("${option.label}  (.${option.extension})") }, onClick = { format = option; menuOpen = false })
                                 }
                             }
                         }
-                        if (format == OutputFormat.JPEG || format == OutputFormat.WEBP || format == OutputFormat.AVIF) {
+                        if (format == OutputFormat.JPEG || format == OutputFormat.WEBP) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Качество", fontSize = 12.sp, color = ComposeColor(0xFF77738C), modifier = Modifier.weight(1f))
                                 Text("${quality.toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ComposeColor(0xFF7057F5))
@@ -314,7 +311,6 @@ private fun queryDisplayName(context: Context, uri: Uri): String? =
     }
 
 private fun saveConverted(context: Context, bitmap: Bitmap, originalName: String, format: OutputFormat, quality: Int): Uri {
-    require(format != OutputFormat.AVIF || Build.VERSION.SDK_INT >= 31) { "AVIF доступен на Android 12 и новее" }
     val baseName = originalName.substringBeforeLast('.', originalName).ifBlank { "image" }
     val outputName = "$baseName.${format.extension}"
     val values = ContentValues().apply {
@@ -338,7 +334,6 @@ private fun saveConverted(context: Context, bitmap: Bitmap, originalName: String
                 }
                 OutputFormat.PNG -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
                 OutputFormat.WEBP -> bitmap.compress(Bitmap.CompressFormat.WEBP, quality, out)
-                OutputFormat.AVIF -> bitmap.compress(Bitmap.CompressFormat.AVIF, quality, out)
             }
         }
         if (Build.VERSION.SDK_INT >= 29) {
